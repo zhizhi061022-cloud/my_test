@@ -31,7 +31,7 @@ class STrack(BaseTrack):
             self.update_features(feat)
         self.features = deque([], maxlen=feat_history)
         self.alpha = 0.9
-
+      
     def update_features(self, feat):
         feat /= np.linalg.norm(feat)
         self.curr_feat = feat

@@ -1,0 +1,100 @@
+指令
+python tools/track.py ./datasets/MOT17 \
+    --benchmark MOT17 \
+    --eval val \
+    --with-reid \
+    --fast-reid-weights pretrained/mot17_sbs_S50.pth \
+    -c pretrained/bytetrack_ablation.pth.tar \
+    --exp_file yolox/exps/example/mot/yolox_x_ablation.py \
+    --cmc-method sparseOptFlow \
+    --experiment-name botsort2_nsa\
+    --default-parameters \
+    --fuse \
+    --tsize 1440 \
+    --fp16
+
+python tools/track1.py ./datasets/MOT17 \
+    --benchmark MOT17 \
+    --eval val \
+    --with-reid \
+    --fast-reid-weights pretrained/mot17_sbs_S50.pth \
+    -c pretrained/bytetrack_ablation.pth.tar \
+    --exp_file yolox/exps/example/mot/yolox_x_ablation.py \
+    --cmc-method sparseOptFlow \
+    --experiment-name botsort_nsa_tuning \
+    --track_buffer 60 \
+    --proximity_thresh 0.65 \
+    --appearance_thresh 0.15
+    
+ mkdir -p /root/BoT-SORT/TrackEval/data/trackers/mot_challenge/MOT17-val-half/
+cd /root/BoT-SORT/TrackEval/data/trackers/mot_challenge/MOT17-val-half/
+mkdir -p botsort2_nsa/data
+cp /root/BoT-SORT/YOLOX_outputs/botsort2_nsa/track_results/*.txt ./botsort2_nsa/data/
+cd /root/BoT-SORT/TrackEval/scripts/
+    
+    
+
+mkdir -p TrackEval/data/trackers/mot_challenge/MOT17-val-half/botsort_re/data
+python3 tools/interpolation.py \
+    --txt_path /root/BoT-SORT/YOLOX_outputs/botsort2/track_results \
+    --save_path /root/BoT-SORT/TrackEval/data/trackers/mot_challenge/MOT17-val-half/botsort2_in/data \
+
+cd
+cd BoT-SORT
+python tools/GSI.py \
+    --input /root/BoT-SORT/YOLOX_outputs/botsort2/track_results \
+    --output /root/BoT-SORT/TrackEval/data/trackers/mot_challenge/MOT17-val-half/botsort2_in/data \
+cd /root/BoT-SORT/TrackEval/scripts/
+python run_mot_challenge.py \
+    --BENCHMARK MOT17 \
+    --SPLIT_TO_EVAL val-half \
+    --TRACKERS_TO_EVAL botsort2_nsa \
+    --METRICS HOTA CLEAR Identity \
+    --GT_FOLDER /root/BoT-SORT/TrackEval/data/gt/mot_challenge/ \
+    --TRACKERS_FOLDER /root/BoT-SORT/TrackEval/data/trackers/mot_challenge/
+    
+    # 建议尝试：将低阈值降到 0.05 甚至 0.01
+python tools/track.py ./datasets/MOT17 \
+    --benchmark MOT17 \
+    --eval val \
+    -f yolox/exps/example/mot/yolox_x_ablation.py \
+    -c pretrained/bytetrack_ablation.pth.tar \
+    --cmc-method none \
+    --track_high_thresh 0.3 \
+    --track_low_thresh 0.05 \
+    --new_track_thresh 0.4 \
+    -expn tuning_low_thresh
+    
+    创建一个小的val进行测评
+    修改BoT-SORT/yolox/exps/example/mot/yolox_x_ablation.py
+    #self.val_ann = "val_half.json"
+        self.val_ann = "val_mini.json"
+        修改track
+         # train_seqs = [2, 4, 5, 9, 10, 11, 13]
+        # test_seqs = [1, 3, 6, 7, 8, 12, 14]
+        # seqs_ext = ['FRCNN', 'DPM', 'SDP']
+        # MOT = 17
+        
+        python tools/track1.py ./datasets/MOT17 \
+    --benchmark MOT17 \
+    --eval val \
+    --with-reid \
+    --fast-reid-weights pretrained/mot17_sbs_S50.pth \
+    -c pretrained/bytetrack_ablation.pth.tar \
+    --exp_file yolox/exps/example/mot/yolox_x_ablation.py \
+    --cmc-method sparseOptFlow \
+    --experiment-name botsort_oos
+    
+        
+     修改测评脚本
+     
+    
+python run_mot_challenge.py \
+    --BENCHMARK MOT17 \
+    --SPLIT_TO_EVAL mini \
+    --TRACKERS_TO_EVAL botsort2_nsa \
+    --METRICS HOTA CLEAR Identity \
+    --GT_FOLDER /root/BoT-SORT/TrackEval/data/gt/mot_challenge/ \
+    --TRACKERS_FOLDER /root/BoT-SORT/TrackEval/data/trackers/mot_challenge/
+     
+     解耦合yolox检测框

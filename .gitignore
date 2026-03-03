@@ -1,12 +1,26 @@
-/pretrained/*
-/YOLOX_outputs/
-/runs/
-/build
-/.idea/
-*.pyc
-/tools/private
-wandb/
-*egg-info*
-fast_reid/datasets/MOT17-ReID
-*/__pycache__
-*.so
+# 过滤 Python 编译文件
+__pycache__/
+*.py[cod]
+*$py.class
+
+# 过滤 Jupyter Notebook 的临时备份
+.ipynb_checkpoints/
+
+# 过滤模型权重文件（非常重要，防止上传失败）
+*.pth
+*.pt
+*.ckpt
+*.weights
+*.onnx
+
+# 过滤数据集文件夹（如果它们是真实文件夹而非软链接）
+datasets/
+data/
+
+# 过滤日志和输出结果
+runs/
+output/
+logs/
+
+# 过滤系统文件
+.DS_Store
